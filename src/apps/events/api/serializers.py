@@ -35,3 +35,18 @@ class RegistrationCreateSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         return value.strip().lower()
+
+
+class EventDetailSerializer(serializers.ModelSerializer):
+    registrations_count = serializers.IntegerField(read_only=True)
+    remaining_capacity = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Event
+        fields = (
+            "id", "name", "event_date", "capacity",
+            "registrations_count", "remaining_capacity",
+        )
+
+    def get_remaining_capacity(self, obj):
+        return obj.capacity - obj.registrations_count

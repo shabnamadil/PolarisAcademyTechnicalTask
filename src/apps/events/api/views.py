@@ -4,11 +4,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 
 from .serializers import (
     EventPostSerializer, 
-    RegistrationCreateSerializer
+    RegistrationCreateSerializer,
+    EventDetailSerializer
 )
 from .exceptions import EventFull, DuplicateRegistration
 from ..models import Event, Registration
@@ -49,3 +51,12 @@ class RegistrationCreateView(APIView):
             RegistrationCreateSerializer(registration).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class EventDetailView(APIView):
+    def get(self, request, event_id):
+        event = get_object_or_404(
+            Event.objects.annotate(registrations_count=Count("registrations")),
+            pk=event_id,
+        )
+        return Response(EventDetailSerializer(event).data)
