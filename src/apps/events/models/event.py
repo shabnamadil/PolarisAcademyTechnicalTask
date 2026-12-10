@@ -1,5 +1,6 @@
 from django.db import models
 from utils.models.base_model import BaseModel
+from django.db.models import Q
 
 
 class Event(BaseModel):
@@ -11,7 +12,7 @@ class Event(BaseModel):
     event_date = models.DateField(
         "Event date"
     )
-    capacity = models.IntegerField(
+    capacity = models.PositiveIntegerField(
         "Capacity"
     )
 
@@ -23,6 +24,12 @@ class Event(BaseModel):
         unique_together = ("name", "event_date")
         verbose_name = "Event"
         verbose_name_plural = "Events"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(capacity__gt=0),
+                name="event_capacity_positive",
+            )
+        ]
 
     def __str__(self) -> str:
         return self.name
