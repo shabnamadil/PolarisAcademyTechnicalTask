@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.events.models import Event
+from apps.events.models import Event, Registration
 
 
 class EventPostSerializer(serializers.ModelSerializer):
@@ -19,3 +19,19 @@ class EventPostSerializer(serializers.ModelSerializer):
         if value <= 0:
             raise serializers.ValidationError("Capacity must be greater than zero.")
         return value
+
+
+class RegistrationCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Registration
+        fields = ("id", "name", "email")
+        read_only_fields = ("id",)
+
+    def validate_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Name cannot be blank.")
+        return value
+
+    def validate_email(self, value):
+        return value.strip().lower()

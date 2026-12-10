@@ -1,6 +1,11 @@
 from django.contrib import admin
-from .models import Event
+from .models import Event, Registration
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     list_display = ("name", "event_date", "capacity")
+
+
+@admin.register(Registration)
+class RefistrationAdmin(admin.ModelAdmin):
+    list_display = ("name", "email", "event")
